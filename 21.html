@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時光旅人 - 時光送禮心態解碼矩陣</title>
+    <style>
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #f4f0ea; /* 溫和燕麥色 */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            background-color: #ffffff;
+            width: 95%;
+            max-width: 780px;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 4px solid #e6dcd0;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 28px;
+            color: #d97724;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .story-box {
+            font-size: 19px;
+            color: #5a4f43;
+            line-height: 1.6;
+            background-color: #faf8f5;
+            padding: 18px;
+            border-radius: 16px;
+            border-left: 6px solid #d97724;
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        /* 📊 送禮心理學大看板 */
+        .theory-board {
+            background-color: #fffdf9;
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 25px;
+            text-align: left;
+            font-size: 17px;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        /* 🧠 矩陣配對舞台 */
+        .matrix-stage {
+            background-color: #f8fafc;
+            border: 3px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .matrix-instruction {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        /* 橫向心態選項按鈕 */
+        .choice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            background-color: #ffffff;
+            border: 3px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 15px 18px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .choice-btn:hover {
+            background-color: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        .btn-success-lock {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46 !important;
+            cursor: default;
+        }
+
+        /* 📋 收集進度燈號 */
+        .progress-box {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #64748b;
+        }
+
+        .progress-dot {
+            font-size: 16px;
+        }
+        .dot-active { color: #10b981; }
+
+        /* 🎉 陽光大結局銜接面板 */
+        .success-panel {
+            display: none;
+            background-color: #ecfdf5;
+            border: 3px solid #10b981;
+            padding: 25px;
+            border-radius: 20px;
+            margin-top: 25px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .happy-icon {
+            font-size: 55px;
+            display: inline-block;
+            animation: bounce 0.6s infinite alternate;
+        }
+
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+
+        .success-title { font-size: 26px; color: #065f46; font-weight: bold; margin: 10px 0; }
+        .success-desc { font-size: 19px; color: #047857; line-height: 1.6; text-align: left; background: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #d1fae5; }
+        .back-btn { background-color: #10b981; color: white; border: none; padding: 14px 28px; font-size: 20px; border-radius: 12px; cursor: pointer; font-weight: bold; margin-top: 15px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="title">🎁 核心期末檢驗：時光送禮心態解碼矩陣</div>
+        
+        <div class="story-box">
+            老年的李銘站在餐桌前，滿意地看著當年準備送兒子的禮物。此時，管理員告訴他，送禮物是一種社交與情感的溝通媒介。健康的送禮應出於純粹的關懷，而非交換利益。這一次，讓我們幫年輕的李銘進行「心態除錯」！
+        </div>
+
+        <!-- 📊 心理學知識提示（結合長輩給予的文字） -->
+        <div class="theory-board" id="theoryBoard">
+            🧠 **送禮心態維度與風險指南：**<br>
+            ・【情緒勒索感】：伴隨「我都對你這麼好，你怎麼這樣對我」的潛台詞，關係沉重。<br>
+            ・【彌補與歉意】：為了不欠人情、面子或敷衍缺席，變成形式主義。<br>
+            ・【投己所好而非投其所好】：挑自己喜歡或認為好的，忽略對方當下真正的需要。<br>
+            ・【純粹分享與關懷】：抱持「對方開心就好」的豁達，專注於傳遞心意，無壓力。
+        </div>
+
+        <!-- 🧠 三階段遞進除錯舞台 -->
+        <div class="matrix-stage" id="gameBoard">
+            <div class="matrix-instruction" id="currentInstruction">
+                🎯 【請聽題目】：下面哪一句話，潛藏了不健康的「情緒勒索與利益交換」心態呢？
+            </div>
+
+            <!-- 四個層次的對話按鈕 -->
+            <div class="choice-list" id="choicesContainer">
+                <!-- JavaScript 動態動態生成多層次選項 -->
+            </div>
+
+            <!-- 進度追蹤 -->
+            <div class="progress-box" id="progressBox">
+                <span id="dot1" class="progress-dot">✕ 辨識情緒勒索</span>
+                <span id="dot2" class="progress-dot">✕ 辨識形式主義與彌補</span>
+                <span id="dot3" class="progress-dot">✕ 找回純粹分享與關懷</span>
+            </div>
+        </div>
+
+        <!-- 🎉 陽光大結局銜接面板 -->
+        <div class="success-panel" id="successPanel">
+            <div class="happy-icon">🚂👨‍👩‍👦✨</div>
+            <div class="success-title">心態除錯成功！傳遞了最純粹的心意！</div>
+            <div class="success-desc">
+                謝謝你們幫李銘分清楚了「利益交換」、「形式彌補」與「自以為是」的送禮心態，故事主線終於完美觸發了！<br><br>
+                年輕的李銘溫柔地蹲了下來，接著遞給兒子自己用心準備的生日禮物。」<br><br>
+                父子倆緊緊相擁，兒子接過驚喜禮物…那會是甚麼呢？
+            </div>
+            <button class="back-btn" onclick="alert('請回到繪本第22頁，一起來揭曉李銘給兒子的禮物吧！')">拆開禮物吧 ➔</button>
+        </div>
+
+    </div>
+
+    <script>
+        // 核心題庫：長輩需要依序找出對應的心態錯誤
+        const matrixStages = [
+            {
+                instruction: "🎯 【第一步・辨識風險】：年輕李銘過去常說哪一句話，潛藏了健康的「情緒勒索與交換利益」的沉重感呢？",
+                correctKey: "A",
+                alertWrong: "❌ 答錯囉！這句話雖然有盲點，但還不到『用付出當籌碼去強求回報』的情緒勒索。再觀察一下哪一句話有『利益交換』的潛台詞！",
+                dotId: "dot1",
+                dotText: "✓ 已揪出情緒勒索"
+            },
+            {
+                instruction: "🎯 【第二步・辨識盲點】：年輕李銘在忙碌時常說哪一句話，反映出他把物質當成『敷衍缺席、為了不欠人情』的形式主義與彌補心態呢？",
+                correctKey: "B",
+                alertWrong: "❌ 不對喔！再想想哪一句話是出於『缺席而感到不好意思、拿物質來補洞』的形式形式主義。再試一次！",
+                dotId: "dot2",
+                dotText: "✓ 已揪出形式彌補"
+            },
+            {
+                instruction: "🎯 【第三步・回歸健康】：很好！最後請幫李銘找出哪一個，才是真正符合『投其所好、用心大於昂貴、讓收禮者感到輕鬆無壓力』的健康送禮原則呢？",
+                correctKey: "D",
+                alertWrong: "❌ 哎呀，請再仔細看一次，哪一個選項提到了『送禮是為了讓收禮者開心』呢？",
+                dotId: "dot3",
+                dotText: "✓ 成功回歸純粹關懷"
+            }
+        ];
+
+        const allOptions = [
+            { key: "A", text: "「兒子，我為了買這份禮物，熬夜加了三天班。生日快樂，乖乖聽話、以後長大好好回報我們的辛苦～」" },
+            { key: "B", text: "「抱歉…公司常常有事不能陪你們，但爸爸每年會記得送你生日禮物的，原諒爸爸好嗎？」" },
+            { key: "C", text: "「兒子，這是爸爸公司推出的最新科技大百科，你一定要拿去讀，以後才能當公司的接班人。」" },
+            { key: "D", text: "「兒子，這份生日禮物，是你之前提過很想要的玩具喔！趕快拆開吧！」" }
+        ];
+
+        let currentStageIndex = 0;
+
+        function loadMatrixStage(index) {
+            const stage = matrixStages[index];
+            document.getElementById("currentInstruction").innerText = stage.instruction;
+
+            const container = document.getElementById("choicesContainer");
+            container.innerHTML = ""; // 清空舊選項
+
+            allOptions.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "choice-btn";
+                btn.innerText = opt.key + ". " + opt.text;
+                btn.onclick = () => checkMatrixAnswer(btn, opt.key, stage);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkMatrixAnswer(selectedBtn, key, stageData) {
+            if (key === stageData.correctKey) {
+                selectedBtn.classList.add("btn-success-lock");
+                
+                // 更新進度條
+                const dot = document.getElementById(stageData.dotId);
+                dot.innerText = stageData.dotText;
+                dot.classList.add("dot-active");
+
+                // 鎖定一下按鈕
+                const buttons = document.querySelectorAll('.choice-btn');
+                buttons.forEach(b => b.disabled = true);
+
+                setTimeout(() => {
+                    currentStageIndex++;
+                    if (currentStageIndex < matrixStages.length) {
+                        loadMatrixStage(currentStageIndex);
+                    } else {
+                        // 完勝，破關
+                        document.getElementById("gameBoard").style.display = "none";
+                        document.getElementById("theoryBoard").style.display = "none";
+                        document.getElementById("successPanel").style.display = "block";
+                    }
+                }, 800);
+            } else {
+                alert(stageData.alertWrong);
+            }
+        }
+
+        // 初始化
+        loadMatrixStage(currentStageIndex);
+    </script>
+</body>
+</html>

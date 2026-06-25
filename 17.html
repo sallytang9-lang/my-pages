@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時光旅人 - 時間存摺多步驟挑戰</title>
+    <style>
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #f4f0ea; /* 溫和燕麥色 */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            background-color: #ffffff;
+            width: 95%;
+            max-width: 680px;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 4px solid #e6dcd0;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 28px;
+            color: #d97724;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .story-box {
+            font-size: 20px;
+            color: #5a4f43;
+            line-height: 1.6;
+            background-color: #faf8f5;
+            padding: 20px;
+            border-radius: 16px;
+            border-left: 6px solid #d97724;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        /* 📒 存摺面板 */
+        .ledger-board {
+            background-color: #fffdf9;
+            border: 3px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .step-indicator {
+            font-size: 18px;
+            color: #d97724;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .question-text {
+            font-size: 22px;
+            color: #1e293b;
+            font-weight: bold;
+            line-height: 1.6;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        /* 🔢 選項按鈕區 */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .calc-btn {
+            background-color: #ffffff;
+            border: 3px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px 20px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .calc-btn:hover {
+            background-color: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        .btn-correct {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46 !important;
+        }
+
+        .btn-wrong {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+
+        /* 🎉 最終圓滿破關面板 */
+        .success-panel {
+            display: none;
+            background-color: #ecfdf5;
+            border: 3px solid #10b981;
+            padding: 25px;
+            border-radius: 20px;
+            margin-top: 25px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .bank-icon {
+            font-size: 55px;
+            display: inline-block;
+            animation: bounce 0.8s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-8px); }
+        }
+
+        .success-title {
+            font-size: 26px;
+            color: #065f46;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .success-desc {
+            font-size: 19px;
+            color: #047857;
+            line-height: 1.6;
+            text-align: left;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #d1fae5;
+        }
+
+        .back-btn {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="title">📒 時間存摺：三階段時光大結算</div>
+        
+        <div class="story-box" id="introBox">
+            管理員溫柔地指著存摺說：「陪伴就像存款。這一次，讓我們跟著李銘一步一步把過去缺席的時間，加倍補回來吧！」
+        </div>
+
+        <div class="ledger-board" id="ledgerBoard">
+            <div class="step-indicator" id="stepLabel">第一階段：時間分配</div>
+            <div class="question-text" id="questionLabel">題目加載中...</div>
+            <div class="options-grid" id="optionsContainer"></div>
+        </div>
+
+        <div class="success-panel" id="successPanel">
+            <div class="bank-icon">🏦✨ 👦 ✨📒</div>
+            <div class="success-title">圓滿結算！您是頂級時光會計師！</div>
+            <div class="success-desc">
+                **📊 李銘的幸福存摺最終報告：**<br>
+                1. **初始時間**：每個月少加班 6 小時，平分給兩人（各增加 3 小時）。<br>
+                2. **童年加乘**：因為童年的陪伴不可或缺，對年幼的兒子來說，爸媽就像他的全世界！兒子的時間產生 **2倍加乘效果** ➔ 妻子獲得 3 點，兒子獲得 6 點，**兩人初始本金共 9 點**。<br>
+                3. **5年利息累積**：每年利息是本金的 2 倍（ 9 * 2 = 18 點）。經過 5 年時間的珍藏釀造，總共滾出了 18 * 5 = 90 點的龐大幸福利息！<br>
+                4. **累積愛的總和**：初始本金 9 點 ＋ 累積利息 90 點 ＝ **總共 99 點長青幸福存款**！<br><br>
+                這筆珍貴的時光存款，成功化作暖流注入李銘的心中！
+            </div>
+            <button class="back-btn" onclick="alert('請回到繪本第17頁，繼續故事吧！')">翻開繪本下一頁 ➔</button>
+        </div>
+
+    </div>
+
+    <script>
+        // 三階段多步驟解題資料庫（已依最新條件更新）
+        const quizSteps = [
+            {
+                step: "第一階段：時光初分配（除法）",
+                question: "🧩 題目一：\n如果李銘決定這個月「少加班 6 小時」，並把這些時間【平分】給妻子和幼年的兒子。請問，妻子和兒子兩人各自增加了多少相處時間呢？",
+                options: [
+                    { text: "⏰ 兩人各增加 2 小時", isCorrect: false },
+                    { text: "⏰ 兩人各增加 3 小時", isCorrect: true },
+                    { text: "⏰ 兩人各增加 4 小時", isCorrect: false },
+                    { text: "⏰ 兩人各增加 6 小時", isCorrect: false }
+                ],
+                wrongMsg: "噢！少加班的6小時要平分給兩個人喔，再算算看！"
+            },
+            {
+                step: "第二階段：轉化幸福存摺（獨家童年加乘）",
+                question: "🧩 題目二：\n童年的陪伴在人生中不可或缺。對於年幼的兒子來說，李銘和媽媽就像是他的全世界！因此，存進去陪兒子的時間會產生【2倍的時間加乘效果】；而妻子的陪伴則照常計算。\n\n請問兩人換算加總後，李銘和家人總共存下了多少「點」幸福本金呢？",
+                options: [
+                    { text: "💖 總共 6 點", isCorrect: false },
+                    { text: "💖 總共 9 點", isCorrect: true },
+                    { text: "💖 總共 12 點", isCorrect: false },
+                    { text: "💖 總共 18 點", isCorrect: false }
+                ],
+                wrongMsg: "算算看：妻子維持 3 點，兒子加乘後是 6 點，兩者相加總共是多少點呢？再試一次！"
+            },
+            {
+                step: "第三階段：寄放5年的幸福利息（乘法大結算）",
+                question: "🧩 題目三：\n現在存摺裡有了 9 點的幸福本金。管理員笑著說，在時間銀行裡，每年的利息是本金的 2 倍。\n\n請問經過 5 年的時間累積，李銘和家人總共累積存下了多少點的「幸福利息」呢？",
+                options: [
+                    { text: "💰 累積 45 點利息", isCorrect: false },
+                    { text: "💰 累積 72 點利息", isCorrect: false },
+                    { text: "💰 累積 90 點利息", isCorrect: true },
+                    { text: "💰 累積 120 點利息", isCorrect: false }
+                ],
+                wrongMsg: "算算看：一年利息是9*2點，乘以 5 年總共是多少利息呢？加油，最後一步了！"
+            }
+        ];
+
+        let currentStepIndex = 0;
+
+        function loadStep(index) {
+            const currentData = quizSteps[index];
+            document.getElementById("stepLabel").innerText = currentData.step;
+            document.getElementById("questionLabel").innerText = currentData.question;
+
+            const container = document.getElementById("optionsContainer");
+            container.innerHTML = ""; // 清空舊按鈕
+
+            currentData.options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "calc-btn";
+                btn.innerText = opt.text;
+                btn.onclick = () => checkStepAnswer(btn, opt.isCorrect, currentData.wrongMsg);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkStepAnswer(selectedBtn, isCorrect, wrongMsg) {
+            if (isCorrect) {
+                selectedBtn.classList.add("btn-correct");
+                
+                // 鎖定按鈕防止重複點擊
+                const buttons = document.querySelectorAll('.calc-btn');
+                buttons.forEach(b => b.disabled = true);
+
+                // 答對了！0.8 秒後自動切換到下一步驟
+                setTimeout(() => {
+                    currentStepIndex++;
+                    if (currentStepIndex < quizSteps.length) {
+                        loadStep(currentStepIndex);
+                    } else {
+                        // 圓滿破關
+                        document.getElementById("ledgerBoard").style.display = "none";
+                        document.getElementById("introBox").style.display = "none";
+                        document.getElementById("successPanel").style.display = "block";
+                    }
+                }, 800);
+            } else {
+                selectedBtn.classList.add("btn-wrong");
+                alert(wrongMsg);
+                setTimeout(() => {
+                    selectedBtn.classList.remove("btn-wrong");
+                }, 800);
+            }
+        }
+
+        // 初始化載入第一步驟
+        loadStep(currentStepIndex);
+    </script>
+</body>
+</html>

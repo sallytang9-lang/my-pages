@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時光旅人 - 時光天平拼圖挑戰</title>
+    <style>
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #f4f0ea; /* 溫和不刺眼的燕麥色 */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        .game-container {
+            background-color: #ffffff;
+            width: 95%;
+            max-width: 700px;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 4px solid #e6dcd0;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 28px;
+            color: #d97724;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* 引導情境區 */
+        .story-box {
+            font-size: 20px;
+            color: #5a4f43;
+            line-height: 1.6;
+            background-color: #faf8f5;
+            padding: 20px;
+            border-radius: 16px;
+            border-left: 6px solid #d97724;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .hint-text {
+            font-size: 22px;
+            color: #b45309;
+            font-weight: bold;
+            margin-bottom: 25px;
+            background-color: #fef3c7;
+            padding: 12px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        /* ⚖ 天平與舞台視覺 */
+        .scale-stage {
+            position: relative;
+            height: 260px;
+            margin: 30px 0;
+            background: #fdfbf7;
+            border-radius: 16px;
+            border: 2px dashed #e6dcd0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 20px;
+        }
+
+        .scale-base {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 150px;
+            background-color: #8c7b6c;
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        .scale-beam {
+            position: absolute;
+            top: 80px;
+            left: 10%;
+            width: 80%;
+            height: 12px;
+            background-color: #8c7b6c;
+            border-radius: 6px;
+            transform-origin: center center;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        /* 秤盤樣式 */
+        .plate {
+            width: 160px;
+            min-height: 110px;
+            background-color: #f1ebd9;
+            border: 3px solid #bdae9c;
+            border-radius: 0 0 40px 40px;
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 15px 10px;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        
+        .plate-label {
+            position: absolute;
+            top: -35px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+            color: #5a4f43;
+        }
+
+        .left-side { transform: translate(-30px, 0); position: relative; }
+        .right-side { transform: translate(30px, 0); position: relative; }
+
+        /* 當拼圖拖曳到秤盤上方時的亮燈提示 */
+        .plate.drag-over {
+            background-color: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        /* 🧩 原始拼圖庫 */
+        .puzzle-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 35px;
+            min-height: 120px;
+            padding: 10px;
+        }
+
+        /* 👑 真實拼圖形狀核心 CSS 繪製 */
+        .puzzle-piece {
+            position: relative;
+            width: 135px;
+            height: 65px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: grab;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+            transition: transform 0.2s, box-shadow 0.2s;
+            touch-action: none; /* 防止手機拖曳時網頁跟著滾動 */
+        }
+
+        .puzzle-piece:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        /* 🏆 事業拼圖：左凹、右凸形狀 */
+        .p-career {
+            background-color: #d97724;
+            border-radius: 8px 0 0 8px;
+            margin-right: 15px;
+        }
+        /* 右凸耳朵 */
+        .p-career::after {
+            content: "";
+            position: absolute;
+            right: -14px;
+            top: 17px;
+            width: 30px;
+            height: 30px;
+            background-color: #d97724;
+            border-radius: 50%;
+            z-index: 2;
+        }
+        /* 左凹耳朵（利用背景色蓋出凹槽） */
+        .p-career::before {
+            content: "";
+            position: absolute;
+            left: -15px;
+            top: 17px;
+            width: 30px;
+            height: 30px;
+            background-color: #ffffff; /* 需與背景色或秤盤色融合 */
+            border-radius: 50%;
+            z-index: 3;
+        }
+
+        /* 🏡 家庭拼圖：左凸、右凹形狀 */
+        .p-family {
+            background-color: #ea580c;
+            border-radius: 0 8px 8px 0;
+            margin-left: 15px;
+        }
+        /* 左凸耳朵 */
+        .p-family::before {
+            content: "";
+            position: absolute;
+            left: -14px;
+            top: 17px;
+            width: 30px;
+            height: 30px;
+            background-color: #ea580c;
+            border-radius: 50%;
+            z-index: 2;
+        }
+        /* 右凹耳朵 */
+        .p-family::after {
+            content: "";
+            position: absolute;
+            right: -15px;
+            top: 17px;
+            width: 30px;
+            height: 30px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            z-index: 3;
+        }
+
+        /* 當拼圖被成功放入秤盤後，需要修正遮罩顏色使其融入秤盤色 */
+        .plate .p-career::before, .plate .p-family::after {
+            background-color: #f1ebd9;
+        }
+
+        /* ⚖ 天平傾斜幅度 */
+        .tilt-left { transform: rotate(-8deg); }
+        .tilt-right { transform: rotate(8deg); }
+        .tilt-heavy-left { transform: rotate(-15deg); }
+        .tilt-heavy-right { transform: rotate(15deg); }
+        .tilt-balanced { transform: rotate(0deg); }
+
+        /* 🎉 成功過關畫面 */
+        .success-overlay {
+            display: none;
+            background-color: #ecfdf5;
+            border: 3px solid #10b981;
+            padding: 25px;
+            border-radius: 20px;
+            margin-top: 25px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .gold-sentence {
+            font-size: 24px;
+            color: #065f46;
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .next-btn {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(16,185,129,0.3);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="title">⚖ 記憶花園：時光天平大挑戰</div>
+        
+        <div class="story-box">
+            管理員指著空中的拼圖說：「這些金色的，是事業裡閃亮的成就；這些暖暖的，則是日常生活裡的陪伴。當我們過度追求某一邊，人生的天平會悄悄傾倒喔…」
+        </div>
+
+        <div class="hint-text">
+            💡 請問哪些屬於事業拼圖？哪些拼圖又和家庭有關呢？請用滑鼠【拖曳】拼圖放上正確的秤盤吧！
+        </div>
+
+        <!-- 天平互動舞台 -->
+        <div class="scale-stage">
+            <div class="scale-base"></div>
+            <div class="scale-beam tilt-balanced" id="scaleBeam">
+                
+                <!-- 左秤盤（事業） -->
+                <div class="plate left-side" id="leftPlate" data-side="left" data-type="career">
+                    <div class="plate-label">🏆 事業發展盤</div>
+                </div>
+                
+                <!-- 右秤盤（家庭） -->
+                <div class="plate right-side" id="rightPlate" data-side="right" data-type="family">
+                    <div class="plate-label">🏡 家庭幸福盤</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 可拖曳拼圖區 -->
+        <div class="puzzle-container" id="puzzleContainer">
+            <div class="puzzle-piece p-career" id="p1" draggable="true" data-type="career">獲得公司表揚</div>
+            <div class="puzzle-piece p-family" id="p2" draggable="true" data-type="family">深夜的一碗粥</div>
+            <div class="puzzle-piece p-career" id="p3" draggable="true" data-type="career">簽下重要合約</div>
+            <div class="puzzle-piece p-family" id="p4" draggable="true" data-type="family">陪兒子過生日</div>
+        </div>
+
+        <!-- 🎉 成功平衡後的終極金句畫面 -->
+        <div class="success-overlay" id="successBox">
+            <div class="gold-sentence">
+                🌟 恭喜你讓天平回歸平衡！<br>
+                「生活的智慧，往往就在於事業與家庭兩者的平衡。共同拼湊出真正完整且幸福的人生。」
+            </div>
+            <button class="next-btn" onclick="alert('請您回到繪本第8頁主線！')">帶著智慧回到故事主線 ➔</button>
+        </div>
+    </div>
+
+    <script>
+        let leftWeight = 0;
+        let rightWeight = 0;
+        let totalPlaced = 0;
+
+        const pieces = document.querySelectorAll('.puzzle-piece');
+        const plates = document.querySelectorAll('.plate');
+
+        // 綁定拖曳事件（同時支援電腦與平板/手機觸控）
+        pieces.forEach(piece => {
+            piece.addEventListener('dragstart', dragStart);
+            // 針對手機端觸控的封裝處理
+            piece.addEventListener('touchstart', handleTouchStart, { passive: false });
+            piece.addEventListener('touchmove', handleTouchMove, { passive: false });
+            piece.addEventListener('touchend', handleTouchEnd, { passive: false });
+        });
+
+        plates.forEach(plate => {
+            plate.addEventListener('dragover', dragOver);
+            plate.addEventListener('dragenter', dragEnter);
+            plate.addEventListener('dragleave', dragLeave);
+            plate.addEventListener('drop', dragDrop);
+        });
+
+        let draggedPiece = null;
+
+        function dragStart(e) {
+            draggedPiece = this;
+            e.dataTransfer.setData('text/plain', this.id);
+        }
+
+        function dragOver(e) { e.preventDefault(); }
+        function dragEnter(e) { e.preventDefault(); this.classList.add('drag-over'); }
+        function dragLeave() { this.classList.remove('drag-over'); }
+
+        function dragDrop(e) {
+            this.classList.remove('drag-over');
+            const targetType = this.getAttribute('data-type');
+            const pieceType = draggedPiece.getAttribute('data-type');
+
+            // 運算思維：凹凸形狀與屬性條件匹配規則
+            if (pieceType === targetType) {
+                executePlacement(this, draggedPiece);
+            } else {
+                alert("噢！形狀凹凸卡不進去唷！請再試試看另外一邊吧！");
+            }
+        }
+
+        // 核心放置與天平權重計算邏輯
+        function executePlacement(plateTarget, pieceTarget) {
+            plateTarget.appendChild(pieceTarget);
+            pieceTarget.setAttribute('draggable', 'false');
+            pieceTarget.style.cursor = 'default';
+            pieceTarget.style.transform = "scale(0.9)";
+            
+            // 重新計算遮罩顏色
+            const bgPatch = pieceTarget.className.contains ? pieceTarget.className : pieceTarget.classList;
+            
+            const side = plateTarget.getAttribute('data-side');
+            if (side === 'left') leftWeight++;
+            if (side === 'right') rightWeight++;
+            totalPlaced++;
+
+            updateScaleTilt();
+        }
+
+        // 手機端觸控仿拖曳邏輯 (Touch to Drag mapping)
+        let touchStartOffsetX = 0;
+        let touchStartOffsetY = 0;
+        let originalParent = null;
+
+        function handleTouchStart(e) {
+            draggedPiece = this;
+            if(this.getAttribute('draggable') === 'false') return;
+            originalParent = this.parentNode;
+            const touch = e.touches[0];
+            const rect = this.getBoundingClientRect();
+            touchStartOffsetX = touch.clientX - rect.left;
+            touchStartOffsetY = touch.clientY - rect.top;
+            this.style.position = 'fixed';
+            this.style.zIndex = '2000';
+        }
+
+        function handleTouchMove(e) {
+            if(!draggedPiece || this.getAttribute('draggable') === 'false') return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            draggedPiece.style.left = (touch.clientX - touchStartOffsetX) + 'px';
+            draggedPiece.style.top = (touch.clientY - touchStartOffsetY) + 'px';
+        }
+
+        function handleTouchEnd(e) {
+            if(!draggedPiece || this.getAttribute('draggable') === 'false') return;
+            draggedPiece.style.position = 'static';
+            draggedPiece.style.zIndex = 'auto';
+
+            const touch = e.changedTouches[0];
+            // 取得觸控放開點下方的網頁元件
+            const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+            const plate = dropTarget ? dropTarget.closest('.plate') : null;
+
+            if (plate) {
+                const targetType = plate.getAttribute('data-type');
+                const pieceType = draggedPiece.getAttribute('data-type');
+                if (pieceType === targetType) {
+                    executePlacement(plate, draggedPiece);
+                } else {
+                    alert("噢！形狀凹凸卡不進去唷！請再試試看另外一邊吧！");
+                    originalParent.appendChild(draggedPiece);
+                }
+            } else {
+                originalParent.appendChild(draggedPiece);
+            }
+            draggedPiece = null;
+        }
+
+        function updateScaleTilt() {
+            const beam = document.getElementById("scaleBeam");
+            beam.className = "scale-beam";
+            const weightDifference = leftWeight - rightWeight;
+
+            if (totalPlaced < 4) {
+                if (weightDifference > 1) beam.classList.add("tilt-heavy-left");
+                else if (weightDifference === 1) beam.classList.add("tilt-left");
+                else if (weightDifference === -1) beam.classList.add("tilt-right");
+                else if (weightDifference < -1) beam.classList.add("tilt-heavy-right");
+                else if (weightDifference === 0) beam.classList.add("tilt-balanced");
+            } else {
+                beam.classList.add("tilt-balanced");
+                setTimeout(() => {
+                    document.getElementById("successBox").style.display = "block";
+                    document.getElementById("puzzleContainer").style.display = "none";
+                    document.querySelector(".hint-text").style.display = "none";
+                }, 600);
+            }
+        }
+    </script>
+</body>
+</html>
